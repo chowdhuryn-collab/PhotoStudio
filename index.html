@@ -3,54 +3,123 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PhotoStudio - Chroma Key</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PhotoStudio 3.0</title>
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#101116;color:white;font-family:Arial}
-header{
- height:65px;background:#191a22;border-bottom:1px solid #333;
- display:flex;align-items:center;justify-content:space-between;padding:0 18px
+
+body{
+ background:#101116;
+ color:white;
+ font-family:Arial,sans-serif;
 }
+
+header{
+ height:65px;
+ background:#191a22;
+ border-bottom:1px solid #333;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ padding:0 18px;
+}
+
 .logo{font-size:22px;font-weight:bold}
 .logo span{color:#9875ff}
+
 button{
- background:#292a35;color:white;border:0;border-radius:8px;
- padding:10px 13px;cursor:pointer;margin:2px
+ background:#292a35;
+ color:white;
+ border:0;
+ border-radius:8px;
+ padding:10px 13px;
+ cursor:pointer;
+ transition:.15s;
+ margin:2px;
 }
+
 button:hover{background:#454653}
+button:disabled{opacity:.4;cursor:not-allowed}
 .primary{background:#7955ed}
 .primary:hover{background:#9875ff}
 .danger{background:#a43845}
-.layout{display:grid;grid-template-columns:260px 1fr 210px;min-height:calc(100vh - 65px)}
-.sidebar,.rightbar{background:#191a22;padding:18px;overflow-y:auto}
+
+.layout{
+ display:grid;
+ grid-template-columns:250px minmax(0,1fr) 210px;
+ min-height:calc(100vh - 65px);
+}
+
+.sidebar,.rightbar{
+ background:#191a22;
+ padding:16px;
+ overflow-y:auto;
+}
+
 .sidebar{border-right:1px solid #333}
 .rightbar{border-left:1px solid #333}
+
 .section{margin-bottom:25px}
 .section h3{
- font-size:12px;color:#aaa;text-transform:uppercase;
- letter-spacing:1px;margin-bottom:14px
+ font-size:12px;
+ color:#aaa;
+ text-transform:uppercase;
+ letter-spacing:1px;
+ margin-bottom:13px;
 }
-.control{margin-bottom:18px}
+
+.control{margin-bottom:17px}
 .control label{
- display:flex;justify-content:space-between;
- font-size:13px;margin-bottom:9px
+ display:flex;
+ justify-content:space-between;
+ font-size:13px;
+ margin-bottom:8px;
 }
-input[type=range]{width:100%;accent-color:#9875ff}
-input[type=color]{width:100%;height:35px}
+
+input[type=range]{
+ width:100%;
+ accent-color:#9875ff;
+}
+
+input[type=color]{
+ width:100%;
+ height:35px;
+ cursor:pointer;
+}
+
 input[type=text]{
- width:100%;padding:11px;border-radius:7px;
- background:#292a35;color:white;border:1px solid #444
+ width:100%;
+ padding:11px;
+ border-radius:7px;
+ background:#292a35;
+ color:white;
+ border:1px solid #444;
 }
-.workspace{display:flex;flex-direction:column;min-width:0}
+
+.workspace{
+ display:flex;
+ flex-direction:column;
+ min-width:0;
+}
+
 .toolbar{
- background:#191a22;padding:10px;display:flex;
- gap:6px;flex-wrap:wrap;border-bottom:1px solid #333
+ background:#191a22;
+ padding:10px;
+ display:flex;
+ gap:5px;
+ flex-wrap:wrap;
+ border-bottom:1px solid #333;
 }
+
 .canvas-area{
- flex:1;min-height:550px;display:flex;align-items:center;
- justify-content:center;padding:20px;overflow:auto;
+ flex:1;
+ min-height:550px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:20px;
+ overflow:auto;
  background-color:#171820;
  background-image:
  linear-gradient(45deg,#242530 25%,transparent 25%),
@@ -58,36 +127,81 @@ input[type=text]{
  linear-gradient(45deg,transparent 75%,#242530 75%),
  linear-gradient(-45deg,transparent 75%,#242530 75%);
  background-size:24px 24px;
- background-position:0 0,0 12px,12px -12px,-12px 0
+ background-position:0 0,0 12px,12px -12px,-12px 0;
 }
+
 canvas{
- display:block;width:min(100%,900px);height:auto;
- background:white;box-shadow:0 10px 40px #0009;
- cursor:crosshair
+ display:block;
+ width:min(100%,900px);
+ height:auto;
+ background:white;
+ box-shadow:0 10px 40px #0009;
+ cursor:crosshair;
+ touch-action:none;
 }
-.empty{text-align:center;color:#aaa}
+
+.empty{
+ text-align:center;
+ color:#aaa;
+}
 .empty div{font-size:65px;margin-bottom:15px}
 .empty h2{color:white;margin-bottom:10px}
 .empty p{margin-bottom:18px}
+
 #fileInput{display:none}
-.status{font-size:12px;color:#aaa;line-height:1.5;margin-top:10px}
+
+.status{
+ font-size:12px;
+ color:#aaa;
+ line-height:1.5;
+ margin-top:10px;
+}
+
 .layer{
- display:flex;align-items:center;gap:8px;padding:10px;
- background:#292a35;border:1px solid #41414e;
- border-radius:8px;margin-bottom:8px;cursor:pointer;font-size:13px
+ display:flex;
+ align-items:center;
+ gap:8px;
+ padding:10px;
+ background:#292a35;
+ border:1px solid #41414e;
+ border-radius:8px;
+ margin-bottom:8px;
+ cursor:pointer;
+ font-size:13px;
 }
-.layer.active{border:2px solid #9875ff;background:#393047}
-.layer .name{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+
+.layer.active{
+ border:2px solid #9875ff;
+ background:#393047;
+}
+
+.layer .name{
+ flex:1;
+ overflow:hidden;
+ white-space:nowrap;
+ text-overflow:ellipsis;
+}
+
 .layer button{padding:5px 8px}
+
 .color-preview{
- height:35px;border-radius:7px;border:1px solid #555;
- margin-top:10px;background:transparent
+ height:35px;
+ border-radius:7px;
+ border:1px solid #555;
+ margin-top:10px;
 }
+
 .pick-active{background:#a34de5!important}
+
 @media(max-width:1000px){
- .layout{grid-template-columns:220px 1fr}
- .rightbar{grid-column:1/-1;border-left:0;border-top:1px solid #333}
+ .layout{grid-template-columns:220px minmax(0,1fr)}
+ .rightbar{
+  grid-column:1/-1;
+  border-left:0;
+  border-top:1px solid #333;
+ }
 }
+
 @media(max-width:650px){
  .layout{grid-template-columns:1fr}
  .sidebar{border-right:0}
@@ -112,6 +226,8 @@ canvas{
 
 <div class="layout">
 
+<!-- LEFT SIDEBAR -->
+
 <aside class="sidebar">
 
  <div class="section">
@@ -120,14 +236,14 @@ canvas{
    onclick="document.getElementById('fileInput').click()">
    ＋ Add Pictures
   </button>
-  <p class="status">Add as many pictures as you want.</p>
+  <p class="status">Upload multiple pictures and combine them.</p>
  </div>
 
  <div class="section">
   <h3>✂ Chroma Key</h3>
 
   <p class="status">
-   Select an image, press Pick Color, then click the color you want to remove.
+   Select a picture, pick a color, and make it transparent.
   </p>
 
   <button id="pickButton" class="primary"
@@ -137,7 +253,7 @@ canvas{
   </button>
 
   <div style="margin-top:15px">
-   <label style="font-size:13px">Or choose a color manually</label>
+   <label style="font-size:13px">Choose Color</label>
    <input type="color" id="keyColor" value="#00ff00">
   </div>
 
@@ -146,24 +262,19 @@ canvas{
   <div class="control" style="margin-top:20px">
    <label>Intensity <span id="intensityVal">35</span></label>
    <input type="range" id="intensity" min="0" max="100" value="35">
-   <p class="status">Controls how much of the selected color disappears.</p>
   </div>
 
   <div class="control">
    <label>Shadow <span id="shadowVal">0</span></label>
    <input type="range" id="shadow" min="0" max="100" value="0">
-   <p class="status">Helps remove darker shades of your selected color.</p>
   </div>
 
   <div class="control">
    <label>Edge Softness <span id="softnessVal">15</span></label>
    <input type="range" id="softness" min="0" max="100" value="15">
-   <p class="status">Softens the edges of the removed area.</p>
   </div>
 
-  <button style="width:100%" onclick="resetKey()">
-   Reset Chroma Key
-  </button>
+  <button style="width:100%" onclick="resetKey()">Reset Chroma Key</button>
  </div>
 
  <div class="section">
@@ -206,19 +317,25 @@ canvas{
  <div class="section">
   <h3>Add Text</h3>
   <input id="textInput" type="text" placeholder="Your text...">
+
   <br><br>
+
   <div class="control">
    <label>Text Size</label>
    <input type="range" id="textSize" min="15" max="150" value="45">
   </div>
+
   <div class="control">
    <label>Text Color</label>
    <input type="color" id="textColor" value="#ffffff">
   </div>
+
   <button class="primary" style="width:100%" onclick="addText()">Add Text</button>
  </div>
 
 </aside>
+
+<!-- MAIN WORKSPACE -->
 
 <main class="workspace">
 
@@ -231,6 +348,7 @@ canvas{
  </div>
 
  <div class="canvas-area">
+
   <div class="empty" id="empty">
    <div>🖼️</div>
    <h2>Welcome to PhotoStudio</h2>
@@ -241,11 +359,15 @@ canvas{
   </div>
 
   <canvas id="canvas" width="1200" height="800" style="display:none"></canvas>
+
  </div>
 
 </main>
 
+<!-- RIGHT SIDEBAR -->
+
 <aside class="rightbar">
+
  <div class="section">
   <h3>Layers</h3>
   <p class="status">Select a layer to edit it.</p>
@@ -260,6 +382,12 @@ canvas{
  </div>
 
  <p class="status" id="layerInfo">No layer selected.</p>
+
+ <p class="status">
+  💡 Drag a picture to move it. Drag any purple corner to resize it.
+  Hold Shift to keep its proportions.
+ </p>
+
 </aside>
 
 </div>
@@ -270,16 +398,24 @@ const ctx=canvas.getContext("2d",{willReadFrequently:true});
 
 let layers=[];
 let selected=-1;
+
 let dragging=false;
+let resizing=false;
 let picking=false;
-let offsetX=0,offsetY=0;
+
+let offsetX=0;
+let offsetY=0;
+
+let resizeStart=null;
 let history=[];
-let savedHistory="";
 
 function defaults(){
  return {
-  brightness:100,contrast:100,saturation:100,
-  grayscale:0,sepia:0,
+  brightness:100,
+  contrast:100,
+  saturation:100,
+  grayscale:0,
+  sepia:0,
   keyEnabled:false,
   keyColor:"#00ff00",
   intensity:35,
@@ -288,60 +424,29 @@ function defaults(){
  };
 }
 
-function snapshot(){
- return layers.map(l=>({
-  type:l.type,name:l.name,
-  x:l.x,y:l.y,w:l.w,h:l.h,
-  rotation:l.rotation,flipX:l.flipX,flipY:l.flipY,
-  settings:l.settings?{...l.settings}:null,
-  text:l.text,size:l.size,color:l.color,
-  src:l.img?l.img.src:null
- }));
-}
+// UNDO SYSTEM
 
 function saveHistory(){
- history.push(JSON.stringify(snapshot()));
- if(history.length>20)history.shift();
+ history.push(layers.map(l=>({
+  ...l,
+  settings:l.settings?{...l.settings}:null
+ })));
+
+ if(history.length>30)history.shift();
 }
 
 function undo(){
- if(!history.length)return alert("Nothing to undo!");
-
- const data=JSON.parse(history.pop());
- const rebuilt=[];
-
- let remaining=data.length;
-
- if(!remaining){
-  layers=[];
-  selected=-1;
-  updateAll();
+ if(!history.length){
+  alert("Nothing to undo!");
   return;
  }
 
- data.forEach((d,i)=>{
-  const finish=(image)=>{
-   rebuilt[i]={
-    ...d,
-    img:image||null
-   };
-   remaining--;
-
-   if(remaining===0){
-    layers=rebuilt;
-    selected=Math.min(selected,layers.length-1);
-    updateAll();
-   }
-  };
-
-  if(d.src){
-   const image=new Image();
-   image.onload=()=>finish(image);
-   image.onerror=()=>finish(null);
-   image.src=d.src;
-  }else finish(null);
- });
+ layers=history.pop();
+ selected=Math.min(selected,layers.length-1);
+ updateAll();
 }
+
+// IMAGE UPLOAD
 
 document.getElementById("fileInput").addEventListener("change",e=>{
  [...e.target.files].forEach(file=>{
@@ -353,16 +458,23 @@ document.getElementById("fileInput").addEventListener("change",e=>{
   image.onload=()=>{
    saveHistory();
 
-   const scale=Math.min(850/image.width,650/image.height,1);
+   const scale=Math.min(
+    850/image.width,
+    650/image.height,
+    1
+   );
 
    layers.push({
     type:"image",
     name:file.name,
     img:image,
-    x:600,y:400,
+    x:600,
+    y:400,
     w:image.width*scale,
     h:image.height*scale,
-    rotation:0,flipX:1,flipY:1,
+    rotation:0,
+    flipX:1,
+    flipY:1,
     settings:defaults()
    });
 
@@ -373,6 +485,7 @@ document.getElementById("fileInput").addEventListener("change",e=>{
 
   image.src=url;
  });
+
  e.target.value="";
 });
 
@@ -380,6 +493,8 @@ function showCanvas(){
  document.getElementById("empty").style.display="none";
  canvas.style.display="block";
 }
+
+// COLOR PROCESSING
 
 function hexToRgb(hex){
  return {
@@ -418,7 +533,6 @@ function makeProcessedImage(layer){
  const data=pixels.data;
  const key=hexToRgb(s.keyColor);
 
- // Convert color-distance settings into pixel thresholds.
  const threshold=8+s.intensity*1.8;
  const softness=1+s.softness*1.8;
  const shadow=s.shadow/100;
@@ -434,11 +548,10 @@ function makeProcessedImage(layer){
 
   let distance=Math.sqrt(dr*dr+dg*dg+db*db);
 
-  // Allow darker versions of the selected color to be removed.
   const pixelLight=.299*r+.587*g+.114*b;
   const keyLight=.299*key.r+.587*key.g+.114*key.b;
-  const darker=Math.max(0,keyLight-pixelLight);
 
+  const darker=Math.max(0,keyLight-pixelLight);
   distance-=darker*shadow*.65;
 
   const start=Math.max(0,threshold-softness);
@@ -446,7 +559,6 @@ function makeProcessedImage(layer){
 
   let alpha=Math.max(0,Math.min(1,(distance-start)/(end-start)));
 
-  // Smooth transition around the selected color.
   alpha=alpha*alpha*(3-2*alpha);
 
   data[i+3]=Math.round(data[i+3]*alpha);
@@ -454,6 +566,19 @@ function makeProcessedImage(layer){
 
  c.putImageData(pixels,0,0);
  return temp;
+}
+
+// RENDER
+
+function layerSize(layer){
+ if(layer.type==="image"){
+  return {w:layer.w,h:layer.h};
+ }
+
+ return {
+  w:Math.max(150,layer.size*layer.text.length*.6),
+  h:layer.size*1.5
+ };
 }
 
 function render(showSelection=true){
@@ -471,8 +596,10 @@ function render(showSelection=true){
 
    ctx.drawImage(
     processed,
-    -layer.w/2,-layer.h/2,
-    layer.w,layer.h
+    -layer.w/2,
+    -layer.h/2,
+    layer.w,
+    layer.h
    );
   }
 
@@ -489,21 +616,43 @@ function render(showSelection=true){
   ctx.restore();
 
   if(showSelection&&index===selected){
-   const w=layer.type==="image"?layer.w:
-    Math.max(150,layer.size*layer.text.length*.6);
-   const h=layer.type==="image"?layer.h:layer.size*1.5;
+   const size=layerSize(layer);
+   const w=size.w;
+   const h=size.h;
 
    ctx.save();
    ctx.translate(layer.x,layer.y);
    ctx.rotate(layer.rotation*Math.PI/180);
+
    ctx.strokeStyle="#9875ff";
    ctx.lineWidth=3;
    ctx.setLineDash([8,5]);
+
    ctx.strokeRect(-w/2,-h/2,w,h);
+
+   ctx.setLineDash([]);
+
+   const corners=[
+    [-w/2,-h/2],
+    [w/2,-h/2],
+    [-w/2,h/2],
+    [w/2,h/2]
+   ];
+
+   corners.forEach(([x,y])=>{
+    ctx.fillStyle="white";
+    ctx.strokeStyle="#7955ed";
+    ctx.lineWidth=3;
+    ctx.fillRect(x-7,y-7,14,14);
+    ctx.strokeRect(x-7,y-7,14,14);
+   });
+
    ctx.restore();
   }
  });
 }
+
+// LAYER PANEL
 
 function updateLayers(){
  const list=document.getElementById("layersList");
@@ -511,6 +660,7 @@ function updateLayers(){
 
  layers.forEach((layer,index)=>{
   const div=document.createElement("div");
+
   div.className="layer"+(index===selected?" active":"");
 
   const name=document.createElement("span");
@@ -544,18 +694,37 @@ function updateLayers(){
   "No layer selected.";
 }
 
-const controls=[
+// CONTROLS
+
+const adjustmentIds=[
  "brightness","contrast","saturation","grayscale","sepia"
 ];
+
+function updateLabels(){
+ const layer=layers[selected];
+ const s=layer&&layer.type==="image"?layer.settings:defaults();
+
+ document.getElementById("brightnessVal").textContent=s.brightness+"%";
+ document.getElementById("contrastVal").textContent=s.contrast+"%";
+ document.getElementById("saturationVal").textContent=s.saturation+"%";
+ document.getElementById("grayVal").textContent=s.grayscale+"%";
+ document.getElementById("sepiaVal").textContent=s.sepia+"%";
+
+ document.getElementById("intensityVal").textContent=s.intensity;
+ document.getElementById("shadowVal").textContent=s.shadow;
+ document.getElementById("softnessVal").textContent=s.softness;
+}
 
 function updateControls(){
  const layer=layers[selected];
 
- controls.forEach(id=>{
+ adjustmentIds.forEach(id=>{
   const input=document.getElementById(id);
   input.disabled=!layer||layer.type!=="image";
-  if(layer&&layer.type==="image")
+
+  if(layer&&layer.type==="image"){
    input.value=layer.settings[id];
+  }
  });
 
  if(layer&&layer.type==="image"){
@@ -574,24 +743,10 @@ function updateControls(){
  updateLabels();
 }
 
-function updateLabels(){
- const layer=layers[selected];
- const s=layer&&layer.type==="image"?layer.settings:defaults();
-
- document.getElementById("brightnessVal").textContent=s.brightness+"%";
- document.getElementById("contrastVal").textContent=s.contrast+"%";
- document.getElementById("saturationVal").textContent=s.saturation+"%";
- document.getElementById("grayVal").textContent=s.grayscale+"%";
- document.getElementById("sepiaVal").textContent=s.sepia+"%";
-
- document.getElementById("intensityVal").textContent=s.intensity;
- document.getElementById("shadowVal").textContent=s.shadow;
- document.getElementById("softnessVal").textContent=s.softness;
-}
-
 function updateAll(){
- if(layers.length)showCanvas();
- else{
+ if(layers.length){
+  showCanvas();
+ }else{
   canvas.style.display="none";
   document.getElementById("empty").style.display="block";
  }
@@ -601,7 +756,7 @@ function updateAll(){
  render();
 }
 
-controls.forEach(id=>{
+adjustmentIds.forEach(id=>{
  document.getElementById(id).addEventListener("input",e=>{
   const layer=layers[selected];
   if(!layer||layer.type!=="image")return;
@@ -631,8 +786,11 @@ document.getElementById("keyColor").addEventListener("input",e=>{
  layer.settings.keyEnabled=true;
 
  document.getElementById("colorPreview").style.background=e.target.value;
+ updateLabels();
  render();
 });
+
+// CHROMA KEY COLOR PICKER
 
 function startPicking(){
  const layer=layers[selected];
@@ -669,6 +827,7 @@ function pointerPosition(e){
 function localPosition(layer,p){
  const dx=p.x-layer.x;
  const dy=p.y-layer.y;
+
  const angle=-layer.rotation*Math.PI/180;
 
  return {
@@ -679,13 +838,10 @@ function localPosition(layer,p){
 
 function hitTest(layer,p){
  const local=localPosition(layer,p);
+ const size=layerSize(layer);
 
- const w=layer.type==="image"?layer.w:
-  Math.max(150,layer.size*layer.text.length*.6);
-
- const h=layer.type==="image"?layer.h:layer.size*1.5;
-
- return Math.abs(local.x)<w/2&&Math.abs(local.y)<h/2;
+ return Math.abs(local.x)<=size.w/2 &&
+        Math.abs(local.y)<=size.h/2;
 }
 
 function sampleColor(layer,p){
@@ -699,7 +855,6 @@ function sampleColor(layer,p){
  temp.height=layer.img.naturalHeight;
 
  const c=temp.getContext("2d",{willReadFrequently:true});
-
  c.drawImage(layer.img,0,0);
 
  const pixel=c.getImageData(
@@ -722,62 +877,12 @@ function sampleColor(layer,p){
  stopPicking();
 }
 
-canvas.addEventListener("pointerdown",e=>{
- const p=pointerPosition(e);
-
- for(let i=layers.length-1;i>=0;i--){
-  if(!hitTest(layers[i],p))continue;
-
-  selected=i;
-
-  if(picking){
-   if(layers[i].type==="image"){
-    sampleColor(layers[i],p);
-   }
-   return;
-  }
-
-  dragging=true;
-  offsetX=p.x-layers[i].x;
-  offsetY=p.y-layers[i].y;
-
-  canvas.setPointerCapture(e.pointerId);
-  updateLayers();
-  updateControls();
-  render();
-  return;
- }
-
- if(picking){
-  stopPicking();
-  return;
- }
-
- selected=-1;
- updateAll();
-});
-
-canvas.addEventListener("pointermove",e=>{
- if(!dragging||selected<0)return;
-
- const p=pointerPosition(e);
- layers[selected].x=p.x-offsetX;
- layers[selected].y=p.y-offsetY;
- render();
-});
-
-canvas.addEventListener("pointerup",()=>{
- dragging=false;
-});
-
-canvas.addEventListener("pointercancel",()=>{
- dragging=false;
-});
-
 function resetKey(){
  const layer=layers[selected];
 
  if(!layer||layer.type!=="image")return;
+
+ saveHistory();
 
  layer.settings.keyEnabled=false;
  layer.settings.keyColor="#00ff00";
@@ -789,6 +894,8 @@ function resetKey(){
  render();
 }
 
+// FILTERS
+
 function preset(type){
  const layer=layers[selected];
 
@@ -796,6 +903,8 @@ function preset(type){
   alert("Select an image first!");
   return;
  }
+
+ saveHistory();
 
  const key={
   keyEnabled:layer.settings.keyEnabled,
@@ -826,8 +935,11 @@ function preset(type){
  render();
 }
 
+// ADD TEXT
+
 function addText(){
  const value=document.getElementById("textInput").value.trim();
+
  if(!value)return alert("Enter some text!");
 
  saveHistory();
@@ -838,7 +950,10 @@ function addText(){
   text:value,
   size:Number(document.getElementById("textSize").value),
   color:document.getElementById("textColor").value,
-  x:600,y:400,rotation:0,flipX:1,flipY:1
+  x:600,y:400,
+  rotation:0,
+  flipX:1,
+  flipY:1
  });
 
  selected=layers.length-1;
@@ -846,12 +961,16 @@ function addText(){
  updateAll();
 }
 
+// LAYER ACTIONS
+
 function deleteLayer(){
  if(selected<0)return;
 
  saveHistory();
+
  layers.splice(selected,1);
  selected=Math.min(selected,layers.length-1);
+
  updateAll();
 }
 
@@ -859,6 +978,7 @@ function moveLayer(direction){
  if(selected<0)return;
 
  const target=selected+direction;
+
  if(target<0||target>=layers.length)return;
 
  saveHistory();
@@ -872,6 +992,7 @@ function moveLayer(direction){
 
 function rotate(deg){
  if(selected<0)return;
+
  saveHistory();
  layers[selected].rotation+=deg;
  render();
@@ -879,6 +1000,7 @@ function rotate(deg){
 
 function flip(axis){
  if(selected<0)return;
+
  saveHistory();
 
  if(axis==="x")layers[selected].flipX*=-1;
@@ -887,18 +1009,178 @@ function flip(axis){
  render();
 }
 
+// MOVE AND RESIZE
+
+function getResizeCorner(local,size){
+ const radius=22;
+
+ const corners=[
+  {x:-size.w/2,y:-size.h/2,corner:"tl"},
+  {x:size.w/2,y:-size.h/2,corner:"tr"},
+  {x:-size.w/2,y:size.h/2,corner:"bl"},
+  {x:size.w/2,y:size.h/2,corner:"br"}
+ ];
+
+ return corners.find(c=>
+  Math.abs(local.x-c.x)<radius &&
+  Math.abs(local.y-c.y)<radius
+ );
+}
+
+canvas.addEventListener("pointerdown",e=>{
+ const p=pointerPosition(e);
+
+ for(let i=layers.length-1;i>=0;i--){
+  const layer=layers[i];
+
+  if(!hitTest(layer,p))continue;
+
+  selected=i;
+
+  if(picking){
+   if(layer.type==="image"){
+    saveHistory();
+    sampleColor(layer,p);
+   }
+   return;
+  }
+
+  const local=localPosition(layer,p);
+  const size=layerSize(layer);
+  const corner=getResizeCorner(local,size);
+
+  if(corner){
+   resizing=true;
+
+   resizeStart={
+    corner:corner.corner,
+    width:size.w,
+    height:size.h,
+    ratio:size.w/size.h,
+    originalX:layer.x,
+    originalY:layer.y,
+    rotation:layer.rotation
+   };
+
+   saveHistory();
+  }else{
+   dragging=true;
+
+   offsetX=p.x-layer.x;
+   offsetY=p.y-layer.y;
+
+   saveHistory();
+  }
+
+  canvas.setPointerCapture(e.pointerId);
+  updateLayers();
+  updateControls();
+  render();
+
+  return;
+ }
+
+ if(picking){
+  stopPicking();
+  return;
+ }
+
+ selected=-1;
+ updateAll();
+});
+
+canvas.addEventListener("pointermove",e=>{
+ if(selected<0)return;
+
+ const p=pointerPosition(e);
+ const layer=layers[selected];
+
+ if(resizing&&resizeStart){
+  const local=localPosition(layer,p);
+  const r=resizeStart;
+
+  const sx=r.corner.includes("r")?1:-1;
+  const sy=r.corner.includes("b")?1:-1;
+
+  let newW=Math.max(30,sx*local.x*2);
+  let newH=Math.max(30,sy*local.y*2);
+
+  if(e.shiftKey){
+   if(newW/r.width>newH/r.height){
+    newH=newW/r.ratio;
+   }else{
+    newW=newH*r.ratio;
+   }
+  }
+
+  // Keep the opposite corner anchored
+  const oldAnchor={
+   x:-sx*r.width/2,
+   y:-sy*r.height/2
+  };
+
+  const newAnchor={
+   x:-sx*newW/2,
+   y:-sy*newH/2
+  };
+
+  const angle=r.rotation*Math.PI/180;
+
+  const anchorX=oldAnchor.x-newAnchor.x;
+  const anchorY=oldAnchor.y-newAnchor.y;
+
+  layer.x=r.originalX+
+   anchorX*Math.cos(angle)-anchorY*Math.sin(angle);
+
+  layer.y=r.originalY+
+   anchorX*Math.sin(angle)+anchorY*Math.cos(angle);
+
+  if(layer.type==="image"){
+   layer.w=newW;
+   layer.h=newH;
+  }else{
+   layer.size=Math.max(10,newH/1.5);
+  }
+
+  render();
+  return;
+ }
+
+ if(dragging){
+  layer.x=p.x-offsetX;
+  layer.y=p.y-offsetY;
+  render();
+ }
+});
+
+function stopTransform(){
+ dragging=false;
+ resizing=false;
+ resizeStart=null;
+}
+
+canvas.addEventListener("pointerup",stopTransform);
+canvas.addEventListener("pointercancel",stopTransform);
+
+// EXPORT
+
 function downloadImage(){
- if(!layers.length)return alert("Add a picture first!");
+ if(!layers.length){
+  alert("Add a picture first!");
+  return;
+ }
 
  const old=selected;
  selected=-1;
+
  render(false);
 
  canvas.toBlob(blob=>{
   if(!blob){
    selected=old;
    render();
-   return alert("Export failed.");
+   alert("Export failed!");
+   return;
   }
 
   const url=URL.createObjectURL(blob);
@@ -908,7 +1190,7 @@ function downloadImage(){
   a.download="PhotoStudio-Edited.png";
   a.click();
 
-  URL.revokeObjectURL(url);
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
 
   selected=old;
   render();
