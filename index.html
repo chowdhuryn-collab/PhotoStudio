@@ -1,0 +1,641 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PhotoStudio</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: #101116;
+    color: white;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+}
+
+header {
+    height: 65px;
+    background: #191a22;
+    border-bottom: 1px solid #30313a;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 22px;
+}
+
+.logo {
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.logo span {
+    color: #9b7aff;
+}
+
+button {
+    border: none;
+    cursor: pointer;
+    color: white;
+    border-radius: 8px;
+    padding: 11px 15px;
+    background: #292a35;
+    transition: .2s;
+}
+
+button:hover {
+    background: #414252;
+}
+
+.primary {
+    background: #7955ed;
+}
+
+.primary:hover {
+    background: #916fff;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    min-height: calc(100vh - 65px);
+}
+
+.sidebar {
+    background: #191a22;
+    border-right: 1px solid #30313a;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+.section {
+    margin-bottom: 25px;
+}
+
+.section h3 {
+    font-size: 13px;
+    color: #a5a5b5;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.control {
+    margin-bottom: 19px;
+}
+
+.control label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    margin-bottom: 9px;
+}
+
+.control input[type=range] {
+    width: 100%;
+    accent-color: #9875ff;
+    cursor: pointer;
+}
+
+select, input[type=text] {
+    width: 100%;
+    background: #292a35;
+    border: 1px solid #40414e;
+    color: white;
+    padding: 11px;
+    border-radius: 7px;
+    outline: none;
+}
+
+.workspace {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.toolbar {
+    height: 58px;
+    background: #191a22;
+    border-bottom: 1px solid #30313a;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 0 16px;
+    flex-wrap: wrap;
+}
+
+.canvas-area {
+    flex: 1;
+    min-height: 450px;
+    background-color: #111218;
+    background-image:
+      linear-gradient(45deg,#1b1c25 25%,transparent 25%),
+      linear-gradient(-45deg,#1b1c25 25%,transparent 25%),
+      linear-gradient(45deg,transparent 75%,#1b1c25 75%),
+      linear-gradient(-45deg,transparent 75%,#1b1c25 75%);
+    background-size: 24px 24px;
+    background-position: 0 0,0 12px,12px -12px,-12px 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 30px;
+    overflow: auto;
+}
+
+canvas {
+    max-width: 100%;
+    max-height: 75vh;
+    object-fit: contain;
+    box-shadow: 0 10px 40px #0009;
+    background: white;
+}
+
+.empty {
+    text-align: center;
+    color: #9999aa;
+    padding: 35px;
+}
+
+.empty .big {
+    font-size: 60px;
+    margin-bottom: 15px;
+}
+
+.empty h2 {
+    color: white;
+    margin-bottom: 10px;
+}
+
+.empty p {
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+
+#fileInput {
+    display: none;
+}
+
+.mobile-title {
+    display: none;
+}
+
+@media(max-width:750px) {
+    .layout {
+        grid-template-columns: 1fr;
+    }
+
+    .sidebar {
+        border-right: none;
+        border-bottom: 1px solid #30313a;
+    }
+
+    .canvas-area {
+        min-height: 400px;
+        padding: 12px;
+    }
+
+    .toolbar {
+        height: auto;
+        padding: 12px;
+    }
+
+    header {
+        padding: 0 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">🎨 Photo<span>Studio</span></div>
+
+    <div style="display:flex;gap:8px">
+        <button onclick="resetEditor()">Reset</button>
+        <button class="primary" onclick="downloadImage()">⬇ Export PNG</button>
+    </div>
+</header>
+
+<input type="file" id="fileInput" accept="image/*">
+
+<div class="layout">
+
+<aside class="sidebar">
+
+    <div class="section">
+        <h3>Image</h3>
+        <button class="primary" style="width:100%"
+        onclick="document.getElementById('fileInput').click()">
+        ＋ Upload Image
+        </button>
+    </div>
+
+    <div class="section">
+        <h3>Adjustments</h3>
+
+        <div class="control">
+            <label>Brightness <span id="brightVal">100%</span></label>
+            <input type="range" id="brightness"
+            min="0" max="200" value="100">
+        </div>
+
+        <div class="control">
+            <label>Contrast <span id="contrastVal">100%</span></label>
+            <input type="range" id="contrast"
+            min="0" max="200" value="100">
+        </div>
+
+        <div class="control">
+            <label>Saturation <span id="satVal">100%</span></label>
+            <input type="range" id="saturation"
+            min="0" max="200" value="100">
+        </div>
+
+        <div class="control">
+            <label>Blur <span id="blurVal">0px</span></label>
+            <input type="range" id="blur"
+            min="0" max="20" value="0">
+        </div>
+
+        <div class="control">
+            <label>Grayscale <span id="grayVal">0%</span></label>
+            <input type="range" id="grayscale"
+            min="0" max="100" value="0">
+        </div>
+
+        <div class="control">
+            <label>Sepia <span id="sepiaVal">0%</span></label>
+            <input type="range" id="sepia"
+            min="0" max="100" value="0">
+        </div>
+    </div>
+
+    <div class="section">
+        <h3>Filters</h3>
+        <button style="width:100%;margin-bottom:8px"
+        onclick="preset('none')">Normal</button>
+
+        <button style="width:100%;margin-bottom:8px"
+        onclick="preset('bw')">Black & White</button>
+
+        <button style="width:100%;margin-bottom:8px"
+        onclick="preset('vintage')">Vintage</button>
+
+        <button style="width:100%;margin-bottom:8px"
+        onclick="preset('vivid')">Vivid</button>
+    </div>
+
+    <div class="section">
+        <h3>Add Text</h3>
+        <input type="text" id="textInput"
+        placeholder="Enter your text...">
+
+        <br><br>
+
+        <div class="control">
+            <label>Text Size</label>
+            <input type="range" id="textSize"
+            min="15" max="150" value="45">
+        </div>
+
+        <div class="control">
+            <label>Text Color</label>
+            <input type="color" id="textColor"
+            value="#ffffff" style="width:100%;height:35px">
+        </div>
+
+        <button class="primary" style="width:100%"
+        onclick="addText()">Add Text</button>
+    </div>
+
+</aside>
+
+<main class="workspace">
+
+    <div class="toolbar">
+        <button onclick="rotate(-90)">↶ Rotate</button>
+        <button onclick="rotate(90)">↷ Rotate</button>
+        <button onclick="flip('x')">↔ Flip H</button>
+        <button onclick="flip('y')">↕ Flip V</button>
+        <button onclick="resetEditor()">⟲ Reset</button>
+    </div>
+
+    <div class="canvas-area" id="canvasArea">
+
+        <div class="empty" id="empty">
+            <div class="big">🖼️</div>
+            <h2>Start Creating</h2>
+            <p>Upload an image to start editing.</p>
+
+            <button class="primary"
+            onclick="document.getElementById('fileInput').click()">
+            Choose Image
+            </button>
+        </div>
+
+        <canvas id="canvas" style="display:none"></canvas>
+
+    </div>
+
+</main>
+</div>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+let img = new Image();
+let loaded = false;
+
+let rotation = 0;
+let flipX = 1;
+let flipY = 1;
+
+let texts = [];
+
+let settings = {
+    brightness: 100,
+    contrast: 100,
+    saturation: 100,
+    blur: 0,
+    grayscale: 0,
+    sepia: 0
+};
+
+const ids = [
+    "brightness",
+    "contrast",
+    "saturation",
+    "blur",
+    "grayscale",
+    "sepia"
+];
+
+document.getElementById("fileInput")
+.addEventListener("change", function(e) {
+
+    const file = e.target.files[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+        alert("Please choose an image file.");
+        return;
+    }
+
+    const url = URL.createObjectURL(file);
+
+    img.onload = function() {
+        loaded = true;
+
+        rotation = 0;
+        flipX = 1;
+        flipY = 1;
+        texts = [];
+
+        settings = {
+            brightness: 100,
+            contrast: 100,
+            saturation: 100,
+            blur: 0,
+            grayscale: 0,
+            sepia: 0
+        };
+
+        ids.forEach(id => {
+            document.getElementById(id).value = settings[id];
+        });
+
+        updateLabels();
+
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+
+        document.getElementById("empty").style.display = "none";
+        canvas.style.display = "block";
+
+        render();
+
+        URL.revokeObjectURL(url);
+    };
+
+    img.src = url;
+});
+
+ids.forEach(id => {
+    document.getElementById(id).addEventListener("input", e => {
+        settings[id] = Number(e.target.value);
+        updateLabels();
+        render();
+    });
+});
+
+function updateLabels() {
+    document.getElementById("brightVal").textContent =
+        settings.brightness + "%";
+
+    document.getElementById("contrastVal").textContent =
+        settings.contrast + "%";
+
+    document.getElementById("satVal").textContent =
+        settings.saturation + "%";
+
+    document.getElementById("blurVal").textContent =
+        settings.blur + "px";
+
+    document.getElementById("grayVal").textContent =
+        settings.grayscale + "%";
+
+    document.getElementById("sepiaVal").textContent =
+        settings.sepia + "%";
+}
+
+function render() {
+    if (!loaded) return;
+
+    const sideways = Math.abs(rotation % 180) === 90;
+
+    canvas.width = sideways ? img.naturalHeight : img.naturalWidth;
+    canvas.height = sideways ? img.naturalWidth : img.naturalHeight;
+
+    ctx.save();
+
+    ctx.translate(canvas.width / 2, canvas.height / 2);
+
+    ctx.rotate(rotation * Math.PI / 180);
+    ctx.scale(flipX, flipY);
+
+    ctx.filter = `
+        brightness(${settings.brightness}%)
+        contrast(${settings.contrast}%)
+        saturate(${settings.saturation}%)
+        blur(${settings.blur}px)
+        grayscale(${settings.grayscale}%)
+        sepia(${settings.sepia}%)
+    `;
+
+    ctx.drawImage(
+        img,
+        -img.naturalWidth / 2,
+        -img.naturalHeight / 2
+    );
+
+    ctx.filter = "none";
+    ctx.restore();
+
+    texts.forEach(t => {
+        ctx.save();
+
+        ctx.font = `bold ${t.size}px Arial`;
+        ctx.fillStyle = t.color;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        ctx.shadowColor = "#000";
+        ctx.shadowBlur = 4;
+
+        ctx.fillText(
+            t.text,
+            t.x * canvas.width,
+            t.y * canvas.height
+        );
+
+        ctx.restore();
+    });
+}
+
+function rotate(deg) {
+    if (!loaded) return;
+
+    rotation = (rotation + deg + 360) % 360;
+    render();
+}
+
+function flip(axis) {
+    if (!loaded) return;
+
+    if (axis === "x") flipX *= -1;
+    if (axis === "y") flipY *= -1;
+
+    render();
+}
+
+function preset(type) {
+    if (!loaded) return;
+
+    if (type === "none") {
+        settings = {
+            brightness:100,
+            contrast:100,
+            saturation:100,
+            blur:0,
+            grayscale:0,
+            sepia:0
+        };
+    }
+
+    if (type === "bw") {
+        settings.grayscale = 100;
+        settings.sepia = 0;
+    }
+
+    if (type === "vintage") {
+        settings.sepia = 65;
+        settings.saturation = 75;
+        settings.contrast = 110;
+        settings.grayscale = 0;
+    }
+
+    if (type === "vivid") {
+        settings.saturation = 170;
+        settings.contrast = 120;
+        settings.brightness = 110;
+        settings.grayscale = 0;
+        settings.sepia = 0;
+    }
+
+    ids.forEach(id => {
+        document.getElementById(id).value = settings[id];
+    });
+
+    updateLabels();
+    render();
+}
+
+function addText() {
+    if (!loaded) {
+        alert("Upload an image first!");
+        return;
+    }
+
+    const value = document.getElementById("textInput").value;
+
+    if (!value.trim()) {
+        alert("Enter some text first!");
+        return;
+    }
+
+    texts.push({
+        text: value,
+        size: Number(document.getElementById("textSize").value),
+        color: document.getElementById("textColor").value,
+        x: 0.5,
+        y: 0.5
+    });
+
+    render();
+
+    document.getElementById("textInput").value = "";
+}
+
+function resetEditor() {
+    if (!loaded) return;
+
+    settings = {
+        brightness:100,
+        contrast:100,
+        saturation:100,
+        blur:0,
+        grayscale:0,
+        sepia:0
+    };
+
+    rotation = 0;
+    flipX = 1;
+    flipY = 1;
+    texts = [];
+
+    ids.forEach(id => {
+        document.getElementById(id).value = settings[id];
+    });
+
+    updateLabels();
+    render();
+}
+
+function downloadImage() {
+    if (!loaded) {
+        alert("Upload an image first!");
+        return;
+    }
+
+    render();
+
+    const link = document.createElement("a");
+
+    link.download = "PhotoStudio-Edited.png";
+    link.href = canvas.toDataURL("image/png");
+
+    link.click();
+}
+</script>
+
+</body>
+</html>
